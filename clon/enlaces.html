@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Administra y filtra todos tus enlaces cortos en CortoLink.">
+    <title>CortoLink · Mis Enlaces</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <aside class="sidebar" id="sidebar">
+        <a href="index.html" class="brand">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"
+                aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span>CortoLink</span>
+        </a>
+        <nav aria-label="Navegación principal">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">Acortador</a></li>
+                <li><a href="enlaces.html" class="nav-link active">Mis Enlaces</a></li>
+                <li><a href="analitica.html" class="nav-link">Analítica</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menú">Menú</button>
+            <h1>Gestor de Enlaces</h1>
+            <span class="card-label">4 Enlaces Registrados</span>
+        </header>
+
+        <main class="content">
+            <section class="card toolbar" aria-label="Filtros de enlaces">
+                <input type="search" id="searchLink" class="input" placeholder="Buscar por alias o URL..."
+                    aria-label="Buscar enlace">
+                <select id="statusFilter" class="select" aria-label="Filtrar por estado">
+                    <option value="todos">Todos los estados</option>
+                    <option value="activo">Activos</option>
+                    <option value="pausado">Pausados</option>
+                </select>
+            </section>
+
+            <section class="card" aria-label="Listado completo de enlaces">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Enlace Corto</th>
+                                <th>URL Destino</th>
+                                <th>Clics</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="linksBody">
+                            <tr data-status="activo">
+                                <td><strong>corto.ly/unefa</strong></td>
+                                <td>https://unefa.edu.ve/sistemas/horario</td>
+                                <td>642</td>
+                                <td><span class="badge badge-ok">Activo</span></td>
+                                <td><button class="btn btn-outline copy-btn" type="button"
+                                        data-copy="https://corto.ly/unefa">Copiar</button></td>
+                            </tr>
+                            <tr data-status="activo">
+                                <td><strong>corto.ly/guia1</strong></td>
+                                <td>https://docs.github.com/es/get-started</td>
+                                <td>315</td>
+                                <td><span class="badge badge-ok">Activo</span></td>
+                                <td><button class="btn btn-outline copy-btn" type="button"
+                                        data-copy="https://corto.ly/guia1">Copiar</button></td>
+                            </tr>
+                            <tr data-status="pausado">
+                                <td><strong>corto.ly/expo2</strong></td>
+                                <td>https://canva.com/design/presentacion-sprint</td>
+                                <td>129</td>
+                                <td><span class="badge badge-warn">Pausado</span></td>
+                                <td><button class="btn btn-outline copy-btn" type="button"
+                                        data-copy="https://corto.ly/expo2">Copiar</button></td>
+                            </tr>
+                            <tr data-status="activo">
+                                <td><strong>corto.ly/repo3</strong></td>
+                                <td>https://github.com/ortegaisaacbricel-dot/acortador-url</td>
+                                <td>88</td>
+                                <td><span class="badge badge-ok">Activo</span></td>
+                                <td><button class="btn btn-outline copy-btn" type="button"
+                                        data-copy="https://corto.ly/repo3">Copiar</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

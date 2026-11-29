@@ -1,55 +1,54 @@
-# Ingeniería inversa · <Sitio de referencia>
+# Ingeniería Inversa · Bitly
 
-> Historia H1.1. Estudia el sitio con las DevTools del navegador (F12) y documenta al menos
-> 10 hallazgos con capturas. Guarda las capturas en `docs/img/`.
->
-> Reglas: se recrea la experiencia, no la marca. No descargues sus archivos; no recrees
-> pantallas de inicio de sesión ni de pago.
+> Análisis con Chrome DevTools sobre **Bitly** (`https://bitly.com`) como sitio de referencia para **Acortador de URL (CortoLink)**.
 
-## 1. Estructura (pestaña Elements)
+## 1. Hallazgos con DevTools (10 hallazgos)
 
-- ¿Qué etiquetas semánticas usa (`header`, `nav`, `main`, `article`…)? ¿Cuáles faltan?
-- ¿Cómo está organizado el layout (Flexbox, Grid)?
+### Estructura y Sistema de Diseño (Elements / Styles)
+1. **Formulario principal sobre el pliegue:** Bitly prioriza la caja de acortamiento en el primer pantallazo para reducir fricción al usuario.
+2. **Barra de navegación y jerarquía clara:** Separa productos, recursos y acciones principales en un encabezado fijo con botones de alto contraste.
+3. **Sistema de diseño corporativo:** Utiliza azul marino oscuro, naranja intenso para botones primarios y tipografías web personalizadas.
+4. **Componentes de tarjeta para métricas y enlaces:** Agrupa estadísticas y listas de URLs en contenedores con bordes suaves y etiquetas de estado.
 
-## 2. Sistema de diseño (pestaña Elements → Computed)
+![Elements y Styles en Bitly](capturas/01-bitly-elements.png)
 
-| Elemento | Valor |
-| --- | --- |
-| Color principal | |
-| Color de fondo | |
-| Tipografía de títulos | |
-| Tipografía de texto | |
-| Tamaño base del texto | |
-| Espaciado típico | |
-| Radio de bordes | |
+### Red (Network)
+5. **Alto volumen de peticiones:** Al recargar sin caché (`Ctrl + Shift + R`), Bitly dispara decenas de solicitudes entre bundles JS, fuentes, imágenes y analítica.
+6. **Peso de carga elevado:** Los scripts de marketing, seguimiento y librerías frontend superan varios MB en la carga inicial.
 
-## 3. Red (pestaña Network → Fetch/XHR)
+![Pestaña Network en Bitly](capturas/02-bitly-network.png)
 
-- ¿Qué peticiones hace al cargar? ¿A qué URL?
-- ¿Qué formato tienen los datos (JSON)? Pega un ejemplo resumido.
-- ¿Qué pasa en la red cuando filtras o buscas?
+### Estado e Interacción (Application)
+7. **Uso extensivo de Cookies y Local Storage:** Almacena preferencias de sesión, consentimiento y rastreadores de analítica en el navegador.
+8. **Copiado rápido y actualización inmediata:** El flujo de creación y copia de enlaces cortos actualiza el DOM sin recargar la página completa.
 
-## 4. Estado (pestaña Application)
+![Pestaña Application en Bitly](capturas/03-bitly-application.png)
 
-- ¿Qué guarda en la URL (parámetros)?
-- ¿Qué guarda en cookies y localStorage?
+### Auditoría Lighthouse (Original)
+9. **Rendimiento penalizado:** El JavaScript bloqueante y los scripts de terceros reducen el puntaje de Rendimiento en Lighthouse.
+10. **Oportunidades de Prácticas recomendadas y Accesibilidad:** La carga de recursos de terceros y algunos contrastes generan advertencias en la auditoría automática.
 
-## 5. Rendimiento y accesibilidad (pestaña Lighthouse)
+![Lighthouse Bitly Original](capturas/04-lighthouse-original.png)
 
-| Métrica | Sitio original | Mi versión |
-| --- | --- | --- |
-| Rendimiento | | |
-| Accesibilidad | | |
-| Buenas prácticas | | |
+---
 
-## 6. Hallazgos
+## 2. Tres problemas corregidos en `clon/` (CortoLink)
 
-| # | Hallazgo | Captura |
-| --- | --- | --- |
-| 1 | | |
+1. **Rendimiento sin scripts de terceros:** Se eliminaron trackers, fuentes externas y frameworks pesados usando HTML, CSS y JS puro con SVG en línea.
+2. **Accesibilidad y semántica:** Etiquetas semánticas (`aside`, `nav`, `main`, `section`), atributos `aria-label` en formularios/botones y contraste superior a 4.5:1.
+3. **Responsividad real a 375 px y 1280 px:** Menú lateral colapsable en móvil y tablas envueltas en `.table-wrap` para evitar desbordamientos horizontales.
 
-## 7. Tres mejoras que hice en mi versión (H1.3)
+![Vista móvil 375px de CortoLink](capturas/05-clon-movil.png)
 
-1.
-2.
-3.
+---
+
+## 3. Comparativa Lighthouse (Antes vs. Después)
+
+| Métrica | Bitly (Antes) | CortoLink `clon/` (Después) | Mejora |
+| --- | :---: | :---: | :---: |
+| Rendimiento | `[26]` | `[100]` | `+[74]` |
+| Accesibilidad | `[96]` | `[95]` | `-[1]` |
+| Prácticas recomendadas | `[73]` | `[96]` | `+[23]` |
+| SEO | `[92]` | `[100]` | `+[8]` |
+
+![Lighthouse CortoLink Después](capturas/06-lighthouse-clon.png)
