@@ -1,19 +1,111 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recreación · Inicio</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header>
-      <!-- Tu marca, no la del sitio original -->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Acorta enlaces largos y mide sus clics al instante con CortoLink.">
+  <title>CortoLink · Panel Principal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" aria-hidden="true">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+      </svg>
+      <span>CortoLink</span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <ul class="nav-list">
+        <li><a href="index.html" class="nav-link active">Acortador</a></li>
+        <li><a href="enlaces.html" class="nav-link">Mis Enlaces</a></li>
+        <li><a href="analitica.html" class="nav-link">Analítica</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menú">Menú</button>
+      <h1>Acortador de Enlaces</h1>
+      <span class="badge badge-ok">Servicio Activo</span>
     </header>
-    <main>
-      <!-- Pantalla 1 de 3 -->
+
+    <main class="content">
+      <section class="card hero-form" aria-label="Crear enlace corto">
+        <h2>Pega tu URL larga</h2>
+        <form id="shortenForm" class="toolbar">
+          <input type="url" id="longUrl" class="input" placeholder="https://ejemplo.com/articulo-muy-largo"
+            aria-label="URL de destino" required>
+          <button class="btn" type="submit">Acortar ahora</button>
+        </form>
+        <div class="result-box" id="resultBox">
+          <span>Enlace listo: <span class="short-url" id="generatedUrl"></span></span>
+          <button class="btn copy-btn" type="button">Copiar</button>
+        </div>
+      </section>
+
+      <section class="grid-cards" aria-label="Resumen de métricas">
+        <article class="card">
+          <p class="card-label">Enlaces Activos</p>
+          <p class="card-value">42</p>
+        </article>
+        <article class="card">
+          <p class="card-label">Clics Totales</p>
+          <p class="card-value">4,890</p>
+        </article>
+        <article class="card">
+          <p class="card-label">Clics Hoy</p>
+          <p class="card-value">218</p>
+        </article>
+        <article class="card">
+          <p class="card-label">Redirección Media</p>
+          <p class="card-value">18 ms</p>
+        </article>
+      </section>
+
+      <section class="card" aria-label="Enlaces recientes">
+        <h2>Enlaces Recientes</h2>
+        <div class="table-wrap" style="margin-top: 1rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Enlace Corto</th>
+                <th>Destino</th>
+                <th>Clics</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="recentLinks">
+              <tr>
+                <td><strong>https://corto.ly/unefa</strong></td>
+                <td>https://unefa.edu.ve/sistemas/horario</td>
+                <td>642</td>
+                <td><span class="badge badge-ok">Activo</span></td>
+              </tr>
+              <tr>
+                <td><strong>https://corto.ly/guia1</strong></td>
+                <td>https://docs.github.com/es/get-started</td>
+                <td>315</td>
+                <td><span class="badge badge-ok">Activo</span></td>
+              </tr>
+              <tr>
+                <td><strong>https://corto.ly/expo2</strong></td>
+                <td>https://canva.com/design/presentacion-sprint</td>
+                <td>129</td>
+                <td><span class="badge badge-warn">Pausado</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
-    <footer></footer>
-    <script src="./main.js"></script>
-  </body>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
 </html>
