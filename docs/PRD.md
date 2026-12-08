@@ -68,50 +68,76 @@ Un usuario genera un enlace corto codificado en Base62 en menos de 2 segundos y 
 - 0 errores en la consola del navegador.
 - Funciona con 10.000 registros sin congelarse.
 
-## 8. Modelo de datos 
+## 8. Modelo de datos (Modelo Entidad-Relación)
 
 ```mermaid
 erDiagram
-  USERS ||--o{ LINKS : crea
-  LINKS ||--o{ CLICKS : recibe
-  TAGS ||--o{ LINK_TAGS : agrupa
-  LINKS ||--o{ LINK_TAGS : tiene
+  users ||--o{ links : "crea"
+  users ||--o{ tags : "define"
+  links ||--o{ clicks : "registra"
+  links ||--o{ link_tags : "tiene"
+  tags ||--o{ link_tags : "agrupa"
 
-  USERS {
-    int id PK
-    text full_name
-    text email UK
-    text password_hash
-    text role
-    timestamptz created_at
+  users {
+    integer id PK
+    text full_name "NOT NULL"
+    text email UK "NOT NULL"
+    text password_hash "NOT NULL"
+    text role "NOT NULL, admin o user"
+    timestamptz created_at "NOT NULL, DEFAULT now"
   }
-  LINKS {
-    int id PK
-    int user_id FK
-    text original_url
-    text short_code UK
-    text title
-    boolean active
-    timestamptz expires_at
-    timestamptz created_at
+
+  links {
+    integer id PK
+    integer user_id FK "NOT NULL"
+    text original_url "NOT NULL, URL http o https"
+    text short_code UK "NOT NULL, Base62 o alias"
+    text title "NOT NULL"
+    boolean active "NOT NULL, DEFAULT true"
+    integer click_count "NOT NULL, DEFAULT 0"
+    timestamptz expires_at "Opcional"
+    timestamptz created_at "NOT NULL, DEFAULT now"
+    timestamptz updated_at "NOT NULL, DEFAULT now"
   }
-  CLICKS {
-    int id PK
-    int link_id FK
-    text user_agent
-    text referrer
-    timestamptz clicked_at
+
+  tags {
+    integer id PK
+    integer user_id FK "NOT NULL"
+    text name "NOT NULL, unica por usuario"
+    text color "NOT NULL, hex"
+    timestamptz created_at "NOT NULL, DEFAULT now"
   }
-  TAGS {
-    int id PK
-    int user_id FK
-    text name
+
+  link_tags {
+    integer link_id PK,FK "NOT NULL"
+    integer tag_id PK,FK "NOT NULL"
+    timestamptz assigned_at "NOT NULL, DEFAULT now"
   }
-  LINK_TAGS {
-    int link_id FK
-    int tag_id FK
+
+  clicks {
+    integer id PK
+    integer link_id FK "NOT NULL"
+    text referrer "Opcional"
+    text user_agent "Opcional"
+    text device_type "NOT NULL, desktop, mobile, tablet o bot"
+    timestamptz clicked_at "NOT NULL, DEFAULT now"
   }
 ```
+
+### Descripción de tablas y relaciones
+
+| Tabla | Rol | Restricciones clave |
+| --- | --- | --- |
+| `users` | Cuentas registradas con rol (`admin` o `user`) | `PK (id)`, `UNIQUE (email)`, `CHECK (role IN ('admin', 'user'))` |
+| `links` | **Entidad principal:** enlaces cortos generados con Base62 o alias personalizado | `PK (id)`, `FK (user_id → users.id ON DELETE CASCADE)`, `UNIQUE (short_code)`, `CHECK (click_count >= 0)` |
+| `tags` | Etiquetas o campañas definidas por cada usuario para organizar enlaces | `PK (id)`, `FK (user_id → users.id ON DELETE CASCADE)`, `UNIQUE (user_id, name)` |
+| `link_tags` | **Tabla puente (muchos a muchos)** entre `links` y `tags` | `PK (link_id, tag_id)`, `FK (link_id → links.id ON DELETE CASCADE)`, `FK (tag_id → tags.id ON DELETE CASCADE)` |
+| `clicks` | Eventos individuales de redirección para analítica y gráficos | `PK (id)`, `FK (link_id → links.id ON DELETE CASCADE)`, `CHECK (device_type IN ('desktop', 'mobile', 'tablet', 'bot'))` |
+
+- **`users` 1:N `links`**: un usuario puede crear muchos enlaces cortos; cada enlace pertenece a un único usuario.
+- **`users` 1:N `tags`**: un usuario define sus propias etiquetas sin colisionar con los nombres de otros usuarios.
+- **`links` N:M `tags` (mediante `link_tags`)**: un enlace puede tener varias etiquetas y una etiqueta puede aplicarse a muchos enlaces; la clave primaria compuesta `(link_id, tag_id)` evita duplicados.
+- **`links` 1:N `clicks`**: cada visita a un enlace corto genera un registro de clic para construir las métricas históricas y actualizar `click_count` de forma transaccional.
 
 ## 9. Reto técnico distintivo
 
