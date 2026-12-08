@@ -7,14 +7,32 @@ import express, { type ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
+import { createLinksRouter } from '../links/links.routes.ts';
+import { createLinksRepository } from '../links/links.sql.ts';
 import { createTaskRepository } from '../tasks/task.repository.ts';
 import { createTaskRouter } from '../tasks/task.routes.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
+function getPgErrorCode(error: unknown): string | null {
+  if (typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string') {
+    return error.code;
+  }
+  return null;
+}
+
 const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof ZodError) {
     res.status(400).json({ error: 'Datos no válidos', issues: error.issues });
+    return;
+  }
+  const pgCode = getPgErrorCode(error);
+  if (pgCode === '23505') {
+    res.status(409).json({ error: 'El recurso ya existe' });
+    return;
+  }
+  if (pgCode === '23503' || pgCode === '23514') {
+    res.status(400).json({ error: 'Datos no válidos' });
     return;
   }
   logger.error('Error no controlado', error);
@@ -36,7 +54,7 @@ export function createApp({ pool }: { pool: Pool }) {
     res.json({ status: 'ok' });
   });
 
-  // Una línea por funcionalidad. Cuando agregues src/sales, aquí va /api/sales.
+  app.use('/api/links', createLinksRouter(createLinksRepository(pool)));
   app.use('/api/tasks', createTaskRouter(createTaskRepository(pool)));
 
   app.use('/api', (_req, res) => {
