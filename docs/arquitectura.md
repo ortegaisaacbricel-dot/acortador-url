@@ -1,87 +1,73 @@
-# Arquitectura · Screaming architecture
+# Arquitectura · CortoLink (Screaming architecture)
 
 Este proyecto usa **screaming architecture** (arquitectura que grita): al abrir `src/` se entiende
-**de qué trata el producto**, no con qué tecnología está hecho. Cada carpeta de primer nivel es una
-**funcionalidad del negocio**, y cada funcionalidad contiene todo lo suyo: modelo, SQL, API y pantalla.
+inmediatamente que se trata de **CortoLink (Acortador de URLs)**, no de qué framework o capa técnica
+se utilizó. Cada carpeta de primer nivel representa una funcionalidad del negocio y agrupa su modelo
+compartido, repositorio SQL, rutas HTTP, cliente de API y vista.
 
-> El término viene de Robert C. Martin: así como el plano de una casa "grita" *cocina*, *dormitorio*,
-> *baño*, la estructura de un sistema debe gritar *ventas*, *inventario*, *clientes*, no
-> *controllers*, *models*, *services*.
-
-## Estructura
+## Estructura de CortoLink
 
 ```
 src/
-├── tasks/                  ← FUNCIONALIDAD de ejemplo: reemplázala por las tuyas
-│   ├── task.model.ts       tipos + validación Zod (los usan la API y el frontend)
-│   ├── task.repository.ts  SQL escrito a mano y parametrizado
-│   ├── task.routes.ts      endpoints HTTP de la funcionalidad
-│   ├── task.api.ts         llamadas del frontend a esos endpoints
-│   └── task.view.ts        pantalla (DOM)
-├── shared/                 ← lo técnico y reutilizable, sin reglas de ningún negocio
-│   ├── config.ts  db.ts  logger.ts  http-client.ts  operation-log.ts
-│   ├── structures/         tus estructuras de datos (E3): pila, lista, cola, tabla hash
-│   └── algorithms/         tus algoritmos (E4): ordenamiento, búsqueda, benchmark
-└── app/                    ← arranque: conecta las funcionalidades
-    ├── server.ts           arranca la API y maneja las señales (SIGINT, SIGTERM)
-    ├── create-app.ts       monta las rutas de cada funcionalidad
-    └── web/                index.html, main.ts (arranca las pantallas), styles.css
+├── links/                  ← Entidad principal: acortamiento Base62, alias, estado y redirección
+│   └── links.model.ts      tipos estrictos y esquemas Zod (API + frontend)
+├── tags/                   ← Etiquetas y campañas (relación N:M con links mediante link_tags)
+│   └── tags.model.ts       tipos estrictos y esquemas Zod para etiquetas y asignaciones
+├── analytics/              ← Registro de clics, métricas diarias, dispositivos y reportes
+│   └── analytics.model.ts  tipos estrictos y esquemas Zod para eventos de clic y consultas
+├── shared/                 ← Código técnico y reutilizable, sin reglas de negocio
+│   ├── config.ts           configuración por entorno (.env y DEBUG)
+│   ├── db.ts               pool de conexiones PostgreSQL (pg)
+│   ├── logger.ts           logs estructurados
+│   ├── http-client.ts      cliente fetch compartido del frontend
+│   ├── operation-log.ts    registro en archivo con descriptores (E5)
+│   ├── structures/         estructuras de datos propias (E3): pila, lista, cola, tabla hash
+│   └── algorithms/         algoritmos propios (E4): ordenamiento, búsqueda y benchmark
+└── app/                    ← Punto de arranque: conecta las funcionalidades
+    ├── server.ts           inicia el servidor HTTP y maneja señales (SIGINT, SIGTERM)
+    ├── create-app.ts       monta los routers de cada funcionalidad
+    └── web/                index.html, main.ts y styles.css
 ```
 
-## Cómo se ve en un producto real
+> Nota: `src/tasks/` permanece temporalmente como referencia de la plantilla mientras se reemplaza
+> por la API y vistas de `src/links/` en la historia H5.1.
 
-Ejemplo, proyecto 1 · *Punto de venta para bodega*:
+## Funcionalidades y contratos compartidos
 
-```
-src/
-├── products/      catálogo, código de barras, precios
-├── inventory/     existencias, entradas, ajustes
-├── sales/         venta, carrito, deshacer (usa shared/structures/stack.ts)
-├── customers/     clientes y su historial
-├── reports/       reporte de ventas con JOIN y gráfico en Canvas
-├── auth/          registro, inicio de sesión y roles
-├── shared/
-└── app/
-```
+| Funcionalidad | Carpeta | Archivo de tipos compartidos | Responsabilidad |
+| --- | --- | --- | --- |
+| Enlaces cortos | `src/links/` | `links.model.ts` | Crear, listar, actualizar, pausar/expirar y redirigir enlaces cortos (`links`) |
+| Etiquetas | `src/tags/` | `tags.model.ts` | Crear y gestionar etiquetas/campañas y su relación muchos a muchos (`tags`, `link_tags`) |
+| Analítica | `src/analytics/` | `analytics.model.ts` | Registrar eventos de clic (`clicks`) y consultar resúmenes por período y dispositivo |
 
-Sin leer una línea de código se sabe que es un sistema de ventas. Con capas técnicas
-(`controllers/`, `models/`, `services/`) podría ser cualquier cosa.
+Cada archivo `*.model.ts` es la **única fuente de verdad** entre backend y frontend:
 
-## Reglas
+- Define esquemas de validación en tiempo de ejecución con **Zod** (`CreateLinkInput`, `UpdateLinkInput`, `CreateTagInput`, `RecordClickInput`, `AnalyticsQueryInput`, etc.).
+- Exporta tipos **TypeScript en modo `strict`** (sin `any`), deducidos con `z.infer` o declarados explícitamente para las respuestas de la API (`Link`, `LinkWithTags`, `Tag`, `LinkTag`, `ClickEvent`, `AnalyticsSummary`).
+
+## Reglas verificadas automáticamente
 
 | Regla | Por qué |
 | --- | --- |
-| Una carpeta por funcionalidad, con nombre del negocio en inglés y en plural (`sales`, `appointments`) | La estructura cuenta qué hace el producto |
-| Cada funcionalidad tiene su `*.model.ts` | Sus tipos son el contrato entre API, base de datos y pantalla |
-| Prohibidas en `src/` las carpetas por capa técnica: `controllers`, `models`, `services`, `routes`, `views`, `utils`, `lib`, `server`, `web`… | Repartirían una funcionalidad en cinco lugares |
-| `shared/` no importa nada de ninguna funcionalidad | Lo compartido no puede depender del negocio |
-| Las funcionalidades no importan nada de `app/` | `app/` conecta las funcionalidades, no al revés |
-| Una funcionalidad puede usar otra solo a través de su `*.model.ts` o su repositorio | Así el acoplamiento se ve y se controla |
-| Las migraciones viven en `db/migrations/` | PostgreSQL necesita un único orden de migraciones |
+| Una carpeta por funcionalidad en inglés y en plural (`links`, `tags`, `analytics`) | La estructura describe el dominio del producto sin leer el código |
+| Cada funcionalidad tiene su `*.model.ts` | Comparte tipos y validaciones entre API, base de datos y frontend |
+| Prohibidas en `src/` las carpetas por capa técnica (`controllers`, `models`, `services`, `routes`, `views`, `utils`, `lib`, `server`, `web`) | Evita dispersar una misma funcionalidad en múltiples carpetas |
+| `src/shared/` no importa ninguna funcionalidad | Lo técnico no debe acoplarse a reglas del negocio |
+| Las funcionalidades no importan `src/app/` | `app/` ensambla las funcionalidades, nunca al revés |
+| Comunicación entre funcionalidades solo mediante `*.model.ts` o `*.repository.ts` | Mantiene el acoplamiento explícito y controlado |
+| Las migraciones SQL viven en `db/migrations/` | PostgreSQL exige un único orden versionado de migraciones |
 
-`tests/unit/architecture.test.ts` comprueba estas reglas en cada `npm test` y en la CI. Si alguien crea
-`src/controllers/`, la CI queda en rojo.
+Estas reglas se comprueban automáticamente en [architecture.test.ts](../tests/unit/architecture.test.ts) en cada `npm test` y en la integración continua.
 
-## Cómo agregar una funcionalidad nueva
-
-1. Crea la carpeta: `src/sales/`.
-2. `sale.model.ts`: tipos y esquema Zod.
-3. Migración `db/migrations/00N_sales.sql` con sus tablas.
-4. `sale.repository.ts`: el SQL.
-5. `sale.routes.ts`: los endpoints. Móntalos en `src/app/create-app.ts`: `app.use('/api/sales', …)`.
-6. `sale.api.ts` y `sale.view.ts`: la pantalla. Arráncala en `src/app/web/main.ts`.
-7. Pruebas en `tests/integration/sales.api.test.ts`.
-
-## Diagrama
+## Diagrama de flujo
 
 ```mermaid
 flowchart LR
-  U[Navegador] -->|HTTP| W[app/web<br/>main.ts]
-  W --> V[funcionalidad/*.view.ts<br/>*.api.ts]
-  V -->|fetch /api| R[funcionalidad/*.routes.ts]
-  R --> P[funcionalidad/*.repository.ts]
+  U[Navegador] -->|HTTP| W[src/app/web<br/>main.ts]
+  W --> V[links · tags · analytics<br/>*.view.ts · *.api.ts]
+  V -->|fetch /api| R[links · tags · analytics<br/>*.routes.ts]
+  R --> M[*.model.ts<br/>Zod + Tipos TS]
+  R --> P[*.repository.ts]
   P -->|SQL parametrizado| D[(PostgreSQL)]
-  R -. usa .-> S[shared/<br/>structures · algorithms · logger]
+  R -. usa .-> S[src/shared/<br/>structures · algorithms · db · logger]
 ```
-
-Actualiza esta sección con las funcionalidades de tu producto (historia H2.1).
