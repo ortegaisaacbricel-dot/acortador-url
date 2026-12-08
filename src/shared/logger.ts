@@ -1,7 +1,6 @@
-// Registro mínimo. `debug` solo escribe cuando DEBUG=true (historia H2.2).
-// En producción no debe aparecer ningún mensaje de depuración.
-
-const debugEnabled = process.env.DEBUG === 'true';
+export function isDebugEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV !== 'production' && env.DEBUG === 'true';
+}
 
 function stamp(): string {
   return new Date().toISOString();
@@ -15,6 +14,8 @@ export const logger = {
     console.error(`${stamp()} ERROR ${message}`, error ?? '');
   },
   debug(message: string): void {
-    if (debugEnabled) console.log(`${stamp()} DEBUG ${message}`);
+    if (isDebugEnabled()) {
+      console.log(`${stamp()} DEBUG ${message}`);
+    }
   },
 };
